@@ -131,6 +131,16 @@ export default function LoginScreen() {
             </Pressable>
 
             <Pressable
+              style={styles.switchButton}
+              onPress={() => router.replace('/register')}
+              disabled={loading}
+            >
+              <Text style={styles.switchButtonText}>
+                Nie masz konta? <Text style={styles.switchLink}>Zarejestruj się</Text>
+              </Text>
+            </Pressable>
+
+            <Pressable
               style={styles.backButton}
               onPress={() => router.replace('/')}
               disabled={loading}
@@ -254,9 +264,21 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
   },
+  switchButton: {
+    alignItems: 'center',
+    paddingVertical: 6,
+  },
+  switchButtonText: {
+    color: '#475569',
+    fontSize: 14,
+  },
+  switchLink: {
+    color: '#2563eb',
+    fontWeight: '600',
+  },
   backButton: {
     alignItems: 'center',
-    paddingVertical: 10,
+    paddingVertical: 6,
   },
   backButtonText: {
     color: '#64748b',

@@ -8,19 +8,16 @@ const DEFAULT_BASE_URL =
 export const API_BASE_URL =
   process.env.EXPO_PUBLIC_API_URL || DEFAULT_BASE_URL;
 
-export async function loginRequest(email, password) {
+async function postJson(path, body, fallbackErrorPrefix) {
   let response;
   try {
-    response = await fetch(`${API_BASE_URL}/auth/login`, {
+    response = await fetch(`${API_BASE_URL}${path}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
       },
-      body: JSON.stringify({
-        email: email.trim().toLowerCase(),
-        password,
-      }),
+      body: JSON.stringify(body),
     });
   } catch {
     throw new Error('Brak połączenia z serwerem API.');
@@ -34,8 +31,34 @@ export async function loginRequest(email, password) {
   }
 
   if (!response.ok) {
-    throw new Error(data?.message || `Błąd logowania (${response.status})`);
+    throw new Error(
+      data?.message || `${fallbackErrorPrefix} (${response.status})`,
+    );
   }
 
   return data;
+}
+
+export function loginRequest(email, password) {
+  return postJson(
+    '/auth/login',
+    {
+      email: email.trim().toLowerCase(),
+      password,
+    },
+    'Błąd logowania',
+  );
+}
+
+export function registerRequest({ firstName, lastName, email, password }) {
+  return postJson(
+    '/auth/register',
+    {
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      email: email.trim().toLowerCase(),
+      password,
+    },
+    'Błąd rejestracji',
+  );
 }

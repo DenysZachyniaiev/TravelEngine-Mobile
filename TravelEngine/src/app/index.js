@@ -30,12 +30,20 @@ export default function IndexScreen() {
             </Pressable>
           </View>
         ) : (
-          <Pressable
-            style={styles.loginButton}
-            onPress={() => router.push('/login')}
-          >
-            <Text style={styles.loginButtonText}>Zaloguj się</Text>
-          </Pressable>
+          <View style={styles.authActions}>
+            <Pressable
+              style={styles.loginButton}
+              onPress={() => router.push('/login')}
+            >
+              <Text style={styles.loginButtonText}>Zaloguj się</Text>
+            </Pressable>
+            <Pressable
+              style={styles.registerButton}
+              onPress={() => router.push('/register')}
+            >
+              <Text style={styles.registerButtonText}>Załóż konto</Text>
+            </Pressable>
+          </View>
         )}
       </View>
     </SafeAreaView>
@@ -65,6 +73,10 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 8,
   },
+  authActions: {
+    flexDirection: 'row',
+    gap: 10,
+  },
   loginButton: {
     backgroundColor: '#2563eb',
     paddingHorizontal: 24,
@@ -73,6 +85,19 @@ const styles = StyleSheet.create({
   },
   loginButtonText: {
     color: '#ffffff',
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  registerButton: {
+    backgroundColor: '#eff6ff',
+    borderWidth: 1,
+    borderColor: '#bfdbfe',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 10,
+  },
+  registerButtonText: {
+    color: '#2563eb',
     fontSize: 15,
     fontWeight: '600',
   },

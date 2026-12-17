@@ -16,47 +16,32 @@ import { useAuth } from '../context/auth';
 
 export default function RegisterScreen() {
   const { register } = useAuth();
-  const lastNameInputRef = useRef(null);
-  const emailInputRef = useRef(null);
+  const displayNameInputRef = useRef(null);
   const passwordInputRef = useRef(null);
-  const confirmPasswordInputRef = useRef(null);
 
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
+  const [displayName, setDisplayName] = useState('');
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   async function handleRegister() {
-    if (!firstName.trim() || !lastName.trim() || !email.trim() || !password) {
+    if (!email.trim() || !displayName.trim() || !password) {
       setError('Wypełnij wszystkie pola.');
       return;
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError('Podaj poprawny adres e-mail.');
-      return;
-    }
-
-    if (password.length < 6) {
-      setError('Hasło musi mieć co najmniej 6 znaków.');
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      setError('Hasła muszą być takie same.');
+    if (password.length < 12) {
+      setError('Hasło musi mieć co najmniej 12 znaków.');
       return;
     }
 
     setError('');
     setLoading(true);
     try {
-      await register({ firstName, lastName, email, password });
-      router.replace('/');
+      await register(email, displayName, password);
+      router.replace('/login');
     } catch (err) {
       setError(err.message || 'Nie udało się utworzyć konta.');
     } finally {
@@ -76,9 +61,9 @@ export default function RegisterScreen() {
         >
           <View style={styles.card}>
             <View style={styles.header}>
-              <Text style={styles.title}>Załóż konto</Text>
+              <Text style={styles.title}>Rejestracja</Text>
               <Text style={styles.subtitle}>
-                Dołącz do TravelEngine, aby planować podróże i zapisywać miejsca
+                Utwórz konto w TravelEngine
               </Text>
             </View>
 
@@ -88,45 +73,9 @@ export default function RegisterScreen() {
               </View>
             ) : null}
 
-            <View style={styles.row}>
-              <View style={[styles.fieldGroup, styles.halfField]}>
-                <Text style={styles.label}>Imię</Text>
-                <TextInput
-                  style={styles.input}
-                  value={firstName}
-                  onChangeText={setFirstName}
-                  placeholder="Jan"
-                  placeholderTextColor="#9ca3af"
-                  autoCapitalize="words"
-                  autoComplete="given-name"
-                  returnKeyType="next"
-                  onSubmitEditing={() => lastNameInputRef.current?.focus()}
-                  editable={!loading}
-                />
-              </View>
-
-              <View style={[styles.fieldGroup, styles.halfField]}>
-                <Text style={styles.label}>Nazwisko</Text>
-                <TextInput
-                  ref={lastNameInputRef}
-                  style={styles.input}
-                  value={lastName}
-                  onChangeText={setLastName}
-                  placeholder="Kowalski"
-                  placeholderTextColor="#9ca3af"
-                  autoCapitalize="words"
-                  autoComplete="family-name"
-                  returnKeyType="next"
-                  onSubmitEditing={() => emailInputRef.current?.focus()}
-                  editable={!loading}
-                />
-              </View>
-            </View>
-
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>E-mail</Text>
               <TextInput
-                ref={emailInputRef}
                 style={styles.input}
                 value={email}
                 onChangeText={setEmail}
@@ -137,27 +86,43 @@ export default function RegisterScreen() {
                 autoCorrect={false}
                 autoComplete="email"
                 returnKeyType="next"
+                onSubmitEditing={() => displayNameInputRef.current?.focus()}
+                editable={!loading}
+              />
+            </View>
+
+            <View style={styles.fieldGroup}>
+              <Text style={styles.label}>Nazwa wyświetlana</Text>
+              <TextInput
+                ref={displayNameInputRef}
+                style={styles.input}
+                value={displayName}
+                onChangeText={setDisplayName}
+                placeholder="np. Jan Kowalski"
+                placeholderTextColor="#9ca3af"
+                autoCapitalize="words"
+                returnKeyType="next"
                 onSubmitEditing={() => passwordInputRef.current?.focus()}
                 editable={!loading}
               />
             </View>
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Hasło</Text>
+              <Text style={styles.label}>Hasło (min. 12 znaków)</Text>
               <View style={styles.passwordWrapper}>
                 <TextInput
                   ref={passwordInputRef}
                   style={styles.passwordInput}
                   value={password}
                   onChangeText={setPassword}
-                  placeholder="Minimum 6 znaków"
+                  placeholder="Wpisz hasło"
                   placeholderTextColor="#9ca3af"
                   secureTextEntry={!showPassword}
                   autoCapitalize="none"
                   autoCorrect={false}
                   autoComplete="new-password"
-                  returnKeyType="next"
-                  onSubmitEditing={() => confirmPasswordInputRef.current?.focus()}
+                  returnKeyType="done"
+                  onSubmitEditing={handleRegister}
                   editable={!loading}
                 />
                 <Pressable
@@ -167,36 +132,6 @@ export default function RegisterScreen() {
                 >
                   <Text style={styles.toggleText}>
                     {showPassword ? 'Ukryj' : 'Pokaż'}
-                  </Text>
-                </Pressable>
-              </View>
-            </View>
-
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Powtórz hasło</Text>
-              <View style={styles.passwordWrapper}>
-                <TextInput
-                  ref={confirmPasswordInputRef}
-                  style={styles.passwordInput}
-                  value={confirmPassword}
-                  onChangeText={setConfirmPassword}
-                  placeholder="Wpisz hasło ponownie"
-                  placeholderTextColor="#9ca3af"
-                  secureTextEntry={!showConfirmPassword}
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  autoComplete="new-password"
-                  returnKeyType="done"
-                  onSubmitEditing={handleRegister}
-                  editable={!loading}
-                />
-                <Pressable
-                  onPress={() => setShowConfirmPassword((prev) => !prev)}
-                  style={styles.toggleButton}
-                  hitSlop={8}
-                >
-                  <Text style={styles.toggleText}>
-                    {showConfirmPassword ? 'Ukryj' : 'Pokaż'}
                   </Text>
                 </Pressable>
               </View>
@@ -219,21 +154,13 @@ export default function RegisterScreen() {
             </Pressable>
 
             <Pressable
-              style={styles.switchButton}
+              style={styles.backButton}
               onPress={() => router.replace('/login')}
               disabled={loading}
             >
-              <Text style={styles.switchButtonText}>
-                Masz już konto? <Text style={styles.switchLink}>Zaloguj się</Text>
+              <Text style={styles.backButtonText}>
+                Masz już konto? Zaloguj się
               </Text>
-            </Pressable>
-
-            <Pressable
-              style={styles.backButton}
-              onPress={() => router.replace('/')}
-              disabled={loading}
-            >
-              <Text style={styles.backButtonText}>Wróć bez rejestracji</Text>
             </Pressable>
           </View>
         </ScrollView>
@@ -288,13 +215,6 @@ const styles = StyleSheet.create({
   errorText: {
     color: '#b91c1c',
     fontSize: 13,
-  },
-  row: {
-    flexDirection: 'row',
-    gap: 12,
-  },
-  halfField: {
-    flex: 1,
   },
   fieldGroup: {
     gap: 6,
@@ -359,21 +279,9 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
   },
-  switchButton: {
-    alignItems: 'center',
-    paddingVertical: 6,
-  },
-  switchButtonText: {
-    color: '#475569',
-    fontSize: 14,
-  },
-  switchLink: {
-    color: '#2563eb',
-    fontWeight: '600',
-  },
   backButton: {
     alignItems: 'center',
-    paddingVertical: 6,
+    paddingVertical: 10,
   },
   backButtonText: {
     color: '#64748b',

@@ -142,6 +142,16 @@ export default function LoginScreen() {
 
             <Pressable
               style={styles.backButton}
+              onPress={() => router.push('/register')}
+              disabled={loading}
+            >
+              <Text style={styles.backButtonText}>
+                Nie masz konta? Zarejestruj się
+              </Text>
+            </Pressable>
+
+            <Pressable
+              style={styles.backButton}
               onPress={() => router.replace('/')}
               disabled={loading}
             >

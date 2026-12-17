@@ -2,25 +2,44 @@ import { Platform } from 'react-native';
 
 const DEFAULT_BASE_URL =
   Platform.OS === 'android'
-    ? 'http://10.0.2.2:5011/api'
-    : 'http://localhost:5011/api';
+    ? 'https://10.0.2.2:7000/api'
+    : 'https://localhost:7000/api';
 
 export const API_BASE_URL =
   process.env.EXPO_PUBLIC_API_URL || DEFAULT_BASE_URL;
 
-async function postJson(path, body, fallbackErrorPrefix) {
+function extractErrorMessage(data, fallbackMessage) {
+  if (!data) {
+    return fallbackMessage;
+  }
+
+  if (data.errors && typeof data.errors === 'object') {
+    const messages = Object.values(data.errors).flat().filter(Boolean);
+    if (messages.length > 0) {
+      return messages.join('\n');
+    }
+  }
+
+  return data.message || data.title || fallbackMessage;
+}
+
+async function apiFetch(path, options = {}) {
   let response;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
-      method: 'POST',
+      ...options,
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
+        ...options.headers,
       },
-      body: JSON.stringify(body),
     });
   } catch {
     throw new Error('Brak połączenia z serwerem API.');
+  }
+
+  if (response.status === 204) {
+    return null;
   }
 
   let data = null;
@@ -32,7 +51,7 @@ async function postJson(path, body, fallbackErrorPrefix) {
 
   if (!response.ok) {
     throw new Error(
-      data?.message || `${fallbackErrorPrefix} (${response.status})`,
+      extractErrorMessage(data, `Błąd żądania (${response.status})`)
     );
   }
 
@@ -40,25 +59,31 @@ async function postJson(path, body, fallbackErrorPrefix) {
 }
 
 export function loginRequest(email, password) {
-  return postJson(
-    '/auth/login',
-    {
-      email: email.trim().toLowerCase(),
+  return apiFetch('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({
+      email: email.trim(),
       password,
-    },
-    'Błąd logowania',
-  );
+    }),
+  });
 }
 
-export function registerRequest({ firstName, lastName, email, password }) {
-  return postJson(
-    '/auth/register',
-    {
-      firstName: firstName.trim(),
-      lastName: lastName.trim(),
-      email: email.trim().toLowerCase(),
+export function registerRequest(email, displayName, password) {
+  return apiFetch('/auth/register', {
+    method: 'POST',
+    body: JSON.stringify({
+      email: email.trim(),
+      displayName: displayName.trim(),
       password,
+    }),
+  });
+}
+
+export function logoutRequest(token) {
+  return apiFetch('/auth/logout', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
     },
-    'Błąd rejestracji',
-  );
+  });
 }

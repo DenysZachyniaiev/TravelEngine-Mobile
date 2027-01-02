@@ -20,11 +20,23 @@ export default function IndexScreen() {
         {user ? (
           <View style={styles.userBox}>
             <Text style={styles.userEmail}>
-              Zalogowano: {user.email || user.username}
+              Zalogowano: {user.displayName || user.email}
             </Text>
-            {displayName ? (
-              <Text style={styles.userDetails}>{displayName}</Text>
-            ) : null}
+            <Text style={styles.userDetails}>
+              {user.isPublic ? 'Profil publiczny' : 'Profil prywatny'}
+            </Text>
+            <Pressable
+              style={styles.loginButton}
+              onPress={() => router.push('/profile')}
+            >
+              <Text style={styles.loginButtonText}>Profil i prywatność</Text>
+            </Pressable>
+            <Pressable
+              style={styles.loginButton}
+              onPress={() => router.push('/stats')}
+            >
+              <Text style={styles.loginButtonText}>Statystyki podróżnicze</Text>
+            </Pressable>
             <Pressable style={styles.logoutButton} onPress={logout}>
               <Text style={styles.logoutButtonText}>Wyloguj się</Text>
             </Pressable>

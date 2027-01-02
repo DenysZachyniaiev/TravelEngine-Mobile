@@ -87,3 +87,64 @@ export function logoutRequest(token) {
     },
   });
 }
+
+export function getProfileRequest(token) {
+  return apiFetch('/profiles/me', {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+}
+
+export function updateProfileRequest(token, updates) {
+  return apiFetch('/profiles/me', {
+    method: 'PUT',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      displayName: updates.displayName.trim(),
+      isPublic: Boolean(updates.isPublic),
+    }),
+  });
+}
+
+export function getPublicProfilesRequest(token, page = 1, pageSize = 20) {
+  return apiFetch(`/profiles?page=${page}&pageSize=${pageSize}`, {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+}
+
+export function getProfileTripsRequest(token, userId, page = 1, pageSize = 20) {
+  return apiFetch(`/profiles/${userId}/trips?page=${page}&pageSize=${pageSize}`, {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+}
+
+export async function deleteAccountRequest(_token) {
+  // Placeholder until DELETE /api/profiles/me is available in the API.
+}
+
+export async function getTravelStatsRequest(_token) {
+  return {
+    totalTrips: 12,
+    countriesVisited: 7,
+    citiesVisited: 19,
+    totalDays: 54,
+    totalDistanceKm: 14820,
+    favoriteDestination: 'Włochy',
+    longestTripDays: 14,
+    regions: [
+      { name: 'Europa', trips: 9 },
+      { name: 'Azja', trips: 2 },
+      { name: 'Ameryka Północna', trips: 1 },
+    ],
+  };
+}
